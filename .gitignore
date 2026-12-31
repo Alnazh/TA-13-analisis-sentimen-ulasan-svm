@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.vscode/
+
+# hasil keluaran notebook
+hasil.json
+salah.csv
+cm.png
+wc_*.png
