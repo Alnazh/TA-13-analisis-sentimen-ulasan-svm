@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UlasanCek: analisis sentimen ulasan</title>
+  <link rel="icon" href="/static/img/logo.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#beranda"><img src="/static/img/logo.svg" alt="">Ulasan<span>Cek</span></a>
+    <nav>
+      <a href="#beranda">Beranda</a><a href="#coba">Coba</a><a href="#cara">Cara kerja</a><a href="#performa">Performa</a><a href="#dataset">Dataset</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page" id="beranda">
+      <div class="hero box yellow">
+        <div>
+          <h1>Ulasan ini memuji atau mengeluh?</h1>
+          <p>Model Support Vector Machine membaca ulasan marketplace berbahasa Indonesia, lalu menentukan nadanya.</p>
+          <a class="button" href="#coba">Coba cek ulasan</a>
+        </div>
+        <img class="art" src="/static/img/hero.svg" alt="Animasi ulasan bintang dipilah model SVM menjadi wajah senang dan wajah sedih">
+      </div>
+      <div class="grid four">
+        <div class="box stat"><strong>830</strong>ulasan dipakai</div>
+        <div class="box stat blue"><strong>92,8%</strong>akurasi data uji (RBF)</div>
+        <div class="box stat pink"><strong>1.887</strong>kata sebagai fitur</div>
+        <div class="box stat green"><strong>2</strong>kernel dibandingkan</div>
+      </div>
+      <div class="grid three">
+        <article class="box"><h3>Untuk penjual</h3><p>Pilah keluhan yang perlu segera dibalas tanpa membaca semua ulasan satu per satu.</p></article>
+        <article class="box"><h3>Untuk belajar</h3><p>Lihat teks dibersihkan tahap demi tahap dan kata mana yang memengaruhi keputusan.</p></article>
+        <article class="box"><h3>Batasannya</h3><p>Kalimat campuran dan negasi seperti “tidak bagus” masih bisa ditebak keliru.</p></article>
+      </div>
+    </section>
+
+    <section class="page" id="coba">
+      <h2>Coba cek ulasan</h2>
+      <div class="grid two">
+        <form id="form" class="box" novalidate>
+          <label for="review">Tulis atau tempel ulasan</label>
+          <textarea id="review" rows="5" maxlength="1000" placeholder="Contoh: bahannya adem, jahitannya rapi"></textarea>
+          <div class="chips">
+            <button type="button" data-example="barangnya bagus, pengiriman cepat">Puas</button>
+            <button type="button" data-example="kecewa banget, bahannya tipis dan robek">Kecewa</button>
+            <button type="button" data-example="bagus tapi pengirimannya lama">Campuran</button>
+            <button type="button" data-example="bahannya tidak bagus">Negasi (sulit)</button>
+          </div>
+          <button type="submit" class="button" id="submit">Cek sentimen</button>
+          <p id="error" role="alert" hidden></p>
+        </form>
+        <div id="result" class="box" aria-live="polite">
+          <img class="face" id="face" src="/static/img/netral.svg" alt="">
+          <h3 id="label">Belum ada ulasan</h3>
+          <p id="note">Hasil muncul di sini setelah ulasan dicek.</p>
+          <div class="meter"><i id="needle"></i></div>
+          <div class="scale"><span>Negatif</span><span>Batas</span><span>Positif</span></div>
+        </div>
+      </div>
+      <div id="detail" hidden>
+        <div class="box">
+          <h3>Pengaruh tiap kata</h3>
+          <p>Hijau mendorong ke positif, merah muda ke negatif. Angkanya adalah perubahan skor jika kata itu dihapus.</p>
+          <ul id="words" class="chips"></ul>
+        </div>
+        <div class="box">
+          <h3>Perjalanan teksmu</h3>
+          <ol id="steps" class="steps"></ol>
+        </div>
+      </div>
+      <div class="box" id="history-box" hidden><h3>Riwayat</h3><ul id="history"></ul></div>
+    </section>
+
+    <section class="page" id="cara">
+      <h2>Cara kerja</h2>
+      <ol class="grid four flow">
+        <li class="box yellow"><h3>Bersihkan</h3><p>Huruf dikecilkan, simbol dibuang, kata tidak baku disamakan, lalu dicari kata dasarnya.</p></li>
+        <li class="box blue"><h3>Ubah jadi angka</h3><p>TF-IDF memberi bobot besar pada kata yang khas dan bobot kecil pada kata yang ada di mana-mana.</p></li>
+        <li class="box pink"><h3>Cari batas</h3><p>SVM mencari garis pemisah dengan jarak terlebar ke data dari kedua kelas.</p></li>
+        <li class="box green"><h3>Putuskan</h3><p>Ulasan baru dilihat jatuh di sisi mana. Makin jauh dari batas, makin tegas keputusannya.</p></li>
+      </ol>
+      <div class="grid two">
+        <figure class="box"><img src="/static/img/svm.svg" alt="Diagram titik negatif dan positif yang dipisahkan garis batas"><figcaption>Ilustrasi. Titik yang paling dekat batas disebut support vector.</figcaption></figure>
+        <div class="box">
+          <h3>Istilah singkat</h3>
+          <details open><summary>Apa itu margin?</summary><p>Jarak antara garis batas dan data terdekat. SVM membuatnya selebar mungkin.</p></details>
+          <details><summary>Apa itu kernel?</summary><p>Cara mengukur kemiripan dua ulasan. Linear membuat batas lurus, RBF bisa melengkung.</p></details>
+          <details><summary>Apa itu parameter C?</summary><p>Besarnya hukuman saat model salah. Terlalu kecil membuat model gagal belajar.</p></details>
+          <details><summary>Mengapa “tidak” disimpan?</summary><p>Menghapusnya membuat “tidak bagus” berubah menjadi “bagus”.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="performa">
+      <h2>Seberapa bisa dipercaya?</h2>
+      <div class="grid two">
+        <div class="box">
+          <h3>Confusion matrix (166 data uji)</h3>
+          <table><tr><th></th><th>Ditebak negatif</th><th>Ditebak positif</th></tr>
+            <tr><th>Asli negatif</th><td class="green">88</td><td class="pink">1</td></tr>
+            <tr><th>Asli positif</th><td class="pink">11</td><td class="green">66</td></tr></table>
+          <p>Keluhan hampir selalu tertangkap, tetapi 11 pujian dikira keluhan.</p>
+        </div>
+        <div class="box">
+          <h3>Linear atau RBF?</h3>
+          <div class="bars" data-bars='[["Linear, validasi silang",93.3],["RBF, validasi silang",93.8],["Linear, data uji",93.4],["RBF, data uji",92.8]]'></div>
+          <p>Selisihnya sangat kecil. RBF dipilih dari validasi silang.</p>
+        </div>
+        <div class="box">
+          <h3>TF-IDF atau hitung kata?</h3>
+          <div class="bars" data-bars='[["CountVectorizer (RBF)",91.2],["TF-IDF (RBF)",93.8]]'></div>
+          <p>Skor F1 validasi silang. TF-IDF sedikit lebih baik.</p>
+        </div>
+        <div class="box">
+          <h3>Pengaruh nilai C (RBF)</h3>
+          <div class="bars" data-bars='[["C = 0,1",35.0],["C = 1",93.2],["C = 10",93.8]]'></div>
+          <p>Memilih C jauh lebih penting daripada memilih kernel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="dataset">
+      <h2>Isi dataset</h2>
+      <div class="box">
+        <h3>Sebaran sentimen</h3>
+        <div class="split" id="split"></div>
+        <p>Sumber: <a href="https://www.kaggle.com/datasets/taqiyyaghazi/indonesian-marketplace-product-reviews">Indonesian Marketplace Product Reviews di Kaggle</a>. Satu data duplikat sudah dibuang.</p>
+      </div>
+      <div class="grid two">
+        <div class="box"><h3>Kata teratas ulasan positif</h3><div class="bars" id="top-positif"></div><img src="/static/img/wordcloud_positif.png" alt="WordCloud ulasan positif"></div>
+        <div class="box"><h3>Kata teratas ulasan negatif</h3><div class="bars pink-bars" id="top-negatif"></div><img src="/static/img/wordcloud_negatif.png" alt="WordCloud ulasan negatif"></div>
+      </div>
+    </section>
+  </main>
+  <footer>UlasanCek, analisis sentimen ulasan marketplace. Hasil prediksi bisa keliru.</footer>
+</body>
+</html>
