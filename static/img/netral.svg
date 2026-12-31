@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="1.4s" repeatCount="indefinite" /><circle cx="60" cy="60" r="48" fill="#ffd93d" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="43.2" cy="50.4" r="5.28" fill="#111"/><circle cx="76.8" cy="50.4" r="5.28" fill="#111"/><path d="M42 76H78" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
